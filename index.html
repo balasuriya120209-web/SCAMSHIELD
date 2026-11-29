@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScamShield</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14232b;--mute:#52656d;--line:#cfdbd7;--accent:#0f766e;--low:#0f766e;--med:#b45309;--high:#b91c1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--card:#17262d;--ink:#e6f0ee;--mute:#9db1b8;--line:#2b3f47;--accent:#2dd4bf;--low:#2dd4bf;--med:#f59e0b;--high:#f87171}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--card:#17262d;--ink:#e6f0ee;--mute:#9db1b8;--line:#2b3f47;--accent:#2dd4bf;--low:#2dd4bf;--med:#f59e0b;--high:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Hind Madurai',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.9rem;margin:8px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+textarea{width:100%;min-height:150px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:1.5px solid var(--accent);cursor:pointer}
+#check{background:var(--accent);color:#fff;flex:1}
+#clear{background:transparent;color:var(--accent)}
+#result{display:none;margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.level{font-size:1.5rem;font-weight:700}
+.num{color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .5s}
+h2{font-size:1rem;margin:14px 0 4px}
+ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.act a{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.ta{color:var(--mute)}
+.note{margin-top:22px;font-size:.85rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>ScamShield</h1>
+<p class="sub">Paste a suspicious SMS, WhatsApp message, email or link. Get a risk check in seconds.</p>
+<textarea id="msg" placeholder="Paste the message here…" aria-label="Message to check"></textarea>
+<div class="row">
+<button id="check">Check message</button>
+<button id="clear" type="button">Clear</button>
+</div>
+
+<section id="result" aria-live="polite">
+<div class="top"><span class="level" id="level"></span><span class="num" id="num"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<h2>Why this score</h2>
+<ul id="why"></ul>
+<h2>What to do</h2>
+<ul id="todo"></ul>
+<p class="ta" id="ta"></p>
+<div class="act">
+<a href="tel:1930">Call 1930</a>
+<a href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report at cybercrime.gov.in</a>
+</div>
+</section>
+
+<p class="note">ScamShield checks for common scam patterns. A low score does not prove a message is safe. When in doubt, contact your bank using the number on your card.</p>
+</main>
+
+<script>
+var RULES=[
+{re:/\b(otp|one[- ]time password|cvv|pin|password|upi pin)\b/i,w:30,why:"Asks for an OTP, PIN or password. Real banks never ask for these."},
+{re:/(anydesk|teamviewer|quicksupport|rustdesk|screen share)/i,w:40,why:"Asks you to install a remote-access app. Scammers use these to control your phone."},
+{re:/\.apk\b|install (this )?app/i,w:35,why:"Pushes an app or APK file. Install apps only from Play Store."},
+{re:/(digital arrest|cbi|ncb|narcotics|customs|parcel|courier).*(arrest|illegal|seized|fine|case)|(arrest|case|warrant).*(parcel|courier|aadhaar|sim)/i,w:35,why:"Threatens arrest or a legal case. Police never arrest through calls or video chat."},
+{re:/(lottery|lucky draw|you (have )?won|prize|jackpot|congratulations)/i,w:30,why:"Claims you won a prize or lottery you never entered."},
+{re:/(kyc|account.{0,20}(blocked|suspended|frozen|closed)|(blocked|suspended|expire).{0,20}(account|card|sim))/i,w:25,why:"Says your account, card or SIM will be blocked. Common fake KYC trick."},
+{re:/(processing fee|registration fee|advance|deposit|pay .{0,20}(first|now)|send money|transfer .{0,15}(rs|₹|inr))/i,w:25,why:"Asks you to pay money first to get something."},
+{re:/(work from home|part[- ]time job|earn .{0,20}(per day|daily)|like .{0,10}(videos|posts)|task|telegram group)/i,w:25,why:"Looks like a fake job or task offer."},
+{re:/(urgent|immediately|within \d+ ?(hours|hrs|minutes|mins)|last chance|today only|act now|expires? today)/i,w:15,why:"Creates false urgency so you act without thinking."},
+{re:/(refund|cashback|reward points|claim now)/i,w:15,why:"Offers a refund, cashback or reward to make you click."},
+{re:/(bit\.ly|tinyurl|t\.co|cutt\.ly|rb\.gy|is\.gd|shorturl|goo\.gl)/i,w:20,why:"Uses a shortened link that hides the real website."},
+{re:/https?:\/\/[^\s]+\.(xyz|top|click|icu|buzz|site|online|cfd|live)\b/i,w:20,why:"Link ends in a domain type often used for scam sites."},
+{re:/http:\/\//i,w:10,why:"Link is not secure (http, not https)."},
+{re:/(https?:\/\/|www\.)\S+/i,w:10,why:"Contains a link. Do not tap it unless you are sure of the sender."},
+{re:/(sbi|hdfc|icici|axis bank|paytm|phonepe|google pay|rbi|income tax|trai|electricity board|tneb)/i,w:8,why:"Names a well-known bank or authority. Scammers pretend to be them."}
+];
+var $=function(id){return document.getElementById(id)};
+function fill(ul,items){ul.textContent="";items.forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)})}
+function check(){
+  var text=$("msg").value.trim();
+  if(!text){$("msg").focus();return}
+  var score=0,reasons=[];
+  RULES.forEach(function(r){if(r.re.test(text)){score+=r.w;reasons.push(r.why)}});
+  score=Math.min(score,100);
+  var lvl,col,todo,ta;
+  if(score>=55){lvl="High risk";col="var(--high)";
+    todo=["Do not reply, click links or share any code.","Do not pay or install anything.","Block the sender and report it on 1930 or cybercrime.gov.in.","If you already shared money or details, call 1930 right away and inform your bank."];
+    ta="OTP, PIN, link evaiyum yaarukkum share pannaadheenga. Udane 1930 ku call pannunga."}
+  else if(score>=25){lvl="Medium risk";col="var(--med)";
+    todo=["Do not click links in the message.","Contact the company using its official website or the number on your card.","Ask a family member before you act."];
+    ta="Sandhegam irundha, official number la neengale confirm pannunga."}
+  else{lvl="Low risk";col="var(--low)";
+    todo=["No common scam signs found, but stay careful.","Never share OTP or PIN with anyone."];
+    ta="Eppavum OTP, PIN yaarukkum kudukkaadheenga."}
+  if(!reasons.length)reasons=["No known scam patterns matched."];
+  $("level").textContent=lvl;$("level").style.color=col;
+  $("num").textContent="Score "+score+" / 100";
+  $("fill").style.background=col;$("fill").style.width="0";
+  fill($("why"),reasons);fill($("todo"),todo);$("ta").textContent=ta;
+  $("result").style.display="block";
+  setTimeout(function(){$("fill").style.width=score+"%"},30);
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("check").addEventListener("click",check);
+$("clear").addEventListener("click",function(){$("msg").value="";$("result").style.display="none";$("msg").focus()});
+</script>
+</body>
+</html>
