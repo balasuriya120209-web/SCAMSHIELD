@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScamShield</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14232b;--mute:#52656d;--line:#cfdbd7;--accent:#0f766e;--low:#0f766e;--med:#b45309;--high:#b91c1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--card:#17262d;--ink:#e6f0ee;--mute:#9db1b8;--line:#2b3f47;--accent:#2dd4bf;--low:#2dd4bf;--med:#f59e0b;--high:#f87171}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--card:#17262d;--ink:#e6f0ee;--mute:#9db1b8;--line:#2b3f47;--accent:#2dd4bf;--low:#2dd4bf;--med:#f59e0b;--high:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Hind Madurai',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.9rem;margin:8px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+textarea{width:100%;min-height:150px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:1.5px solid var(--accent);cursor:pointer}
+#check{background:var(--accent);color:#fff;flex:1}
+#clear{background:transparent;color:var(--accent)}
+#result{display:none;margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.level{font-size:1.5rem;font-weight:700}
+.num{color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .5s}
+h2{font-size:1rem;margin:14px 0 4px}
+ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.act a{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.ta{color:var(--mute)}
+#qr{background:transparent;color:var(--accent)}
+#qs{margin:8px 0 0;color:var(--high);font-size:.9rem}
+#learn{margin-top:28px}
+details{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;margin:6px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 2px;color:var(--mute)}
+#b-en,#b-ta{background:transparent;color:var(--accent);padding:6px 14px}
+#b-en.on,#b-ta.on{background:var(--accent);color:#fff}
+.ex{margin-top:12px;font-size:.9rem;color:var(--mute)}
+.ex button{padding:4px 12px;font-size:.85rem;background:transparent;color:var(--accent);margin:4px 8px 0 0}
+.note{margin-top:22px;font-size:.85rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>ScamShield</h1>
+<div class="row" style="margin:0 0 10px"><button id="b-en" type="button">English</button><button id="b-ta" type="button">தமிழ்</button></div>
+<p class="sub">Paste a suspicious SMS, WhatsApp message, email or link. Get a risk check in seconds.</p>
+<textarea id="msg" placeholder="Paste the message here…" aria-label="Message to check"></textarea>
+<div class="row">
+<button id="check">Check message</button>
+<button id="qr" type="button">Scan QR code</button>
+<input id="qrf" type="file" accept="image/*" hidden>
+<button id="clear" type="button">Clear</button>
+</div>
+
+<p id="qs" role="status"></p>
+<div class="ex"><span id="exl"></span><br><button id="x1" type="button"></button><button id="x2" type="button"></button></div>
+
+<section id="result" aria-live="polite">
+<div class="top"><span class="level" id="level"></span><span class="num" id="num"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<h2>Why this score</h2>
+<ul id="why"></ul>
+<h2>What to do</h2>
+<ul id="todo"></ul>
+<p class="ta" id="ta"></p>
+<div class="act">
+<a href="tel:1930">Call 1930</a>
+<a href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report at cybercrime.gov.in</a>
+</div>
+</section>
+
+<section id="learn"><h2 id="lh1"></h2><div id="scams"></div><h2 id="lh2"></h2><ul id="rules"></ul><h2 id="lh3"></h2><ul id="help"></ul></section>
+
+<p class="note">ScamShield checks for common scam patterns. A low score does not prove a message is safe. When in doubt, contact your bank using the number on your card.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+var RULES=[
+{re:/\b(otp|one[- ]time password|cvv|pin|password|upi pin)\b/i,w:30,why:"Asks for an OTP, PIN or password. Real banks never ask for these."},
+{re:/(anydesk|teamviewer|quicksupport|rustdesk|screen share)/i,w:40,why:"Asks you to install a remote-access app. Scammers use these to control your phone."},
+{re:/\.apk\b|install (this )?app/i,w:35,why:"Pushes an app or APK file. Install apps only from Play Store."},
+{re:/(digital arrest|cbi|ncb|narcotics|customs|parcel|courier).*(arrest|illegal|seized|fine|case)|(arrest|case|warrant).*(parcel|courier|aadhaar|sim)/i,w:35,why:"Threatens arrest or a legal case. Police never arrest through calls or video chat."},
+{re:/(lottery|lucky draw|you (have )?won|prize|jackpot|congratulations)/i,w:30,why:"Claims you won a prize or lottery you never entered."},
+{re:/(kyc|account.{0,20}(blocked|suspended|frozen|closed)|(blocked|suspended|expire).{0,20}(account|card|sim))/i,w:25,why:"Says your account, card or SIM will be blocked. Common fake KYC trick."},
+{re:/(processing fee|registration fee|advance|deposit|pay .{0,20}(first|now)|send money|transfer .{0,15}(rs|₹|inr))/i,w:25,why:"Asks you to pay money first to get something."},
+{re:/(work from home|part[- ]time job|earn .{0,20}(per day|daily)|like .{0,10}(videos|posts)|task|telegram group)/i,w:25,why:"Looks like a fake job or task offer."},
+{re:/(urgent|immediately|within \d+ ?(hours|hrs|minutes|mins)|last chance|today only|act now|expires? today)/i,w:15,why:"Creates false urgency so you act without thinking."},
+{re:/(refund|cashback|reward points|claim now)/i,w:15,why:"Offers a refund, cashback or reward to make you click."},
+{re:/(bit\.ly|tinyurl|t\.co|cutt\.ly|rb\.gy|is\.gd|shorturl|goo\.gl)/i,w:20,why:"Uses a shortened link that hides the real website."},
+{re:/https?:\/\/[^\s]+\.(xyz|top|click|icu|buzz|site|online|cfd|live)\b/i,w:20,why:"Link ends in a domain type often used for scam sites."},
+{re:/http:\/\//i,w:10,why:"Link is not secure (http, not https)."},
+{re:/(https?:\/\/|www\.)\S+/i,w:10,why:"Contains a link. Do not tap it unless you are sure of the sender."},
+{re:/(sbi|hdfc|icici|axis bank|paytm|phonepe|google pay|rbi|income tax|trai|electricity board|tneb)/i,w:8,why:"Names a well-known bank or authority. Scammers pretend to be them."}
+];
+var TA=["OTP, PIN அல்லது கடவுச்சொல் கேட்கிறது. உண்மையான வங்கிகள் இவற்றை ஒருபோதும் கேட்பதில்லை.","ரிமோட் ஆப் நிறுவச் சொல்கிறது. மோசடிக்காரர்கள் உங்கள் போனைக் கட்டுப்படுத்த இதைப் பயன்படுத்துவார்கள்.","APK ஃபைல் அல்லது ஆப் நிறுவச் சொல்கிறது. Play Store-இல் மட்டுமே ஆப் நிறுவுங்கள்.","கைது அல்லது வழக்கு என மிரட்டுகிறது. போலீஸ் போன் அல்லது வீடியோ கால் மூலம் கைது செய்யாது.","நீங்கள் கலந்துகொள்ளாத பரிசு அல்லது லாட்டரி வென்றதாகச் சொல்கிறது.","கணக்கு, கார்டு அல்லது சிம் முடக்கப்படும் என்கிறது. இது போலி KYC தந்திரம்.","முதலில் பணம் செலுத்தச் சொல்கிறது.","போலி வேலை அல்லது டாஸ்க் வாய்ப்பு போல் தெரிகிறது.","யோசிக்க விடாமல் அவசரப்படுத்துகிறது.","ரீஃபண்ட், கேஷ்பேக் அல்லது ரிவார்டு காட்டி கிளிக் செய்ய வைக்கிறது.","குறுகிய லிங்க் பயன்படுத்தி உண்மையான இணையதளத்தை மறைக்கிறது.","மோசடி தளங்களில் அடிக்கடி வரும் வகை டொமைன் லிங்க்.","லிங்க் பாதுகாப்பானது இல்லை (http).","லிங்க் உள்ளது. அனுப்பியவரை உறுதி செய்யாமல் தொடாதீர்கள்.","பிரபல வங்கி அல்லது அரசு பெயரைப் பயன்படுத்துகிறது. மோசடிக்காரர்கள் இவர்களைப் போல் நடிப்பார்கள்."];
+TA.forEach(function(t,i){RULES[i].ta=t});
+function more(i,re){var b=RULES[i];RULES.push({re:re,w:b.w,why:b.why,ta:b.ta})}
+more(0,/(ஓடிபி|பின் நம்பர்|கடவுச்சொல்)/);
+more(4,/(பரிசு|லாட்டரி|குலுக்கல்|வெற்றி பெற்றீர்கள்|parisu)/i);
+more(5,/(முடக்க|முடங்க|நிறுத்தப்படும்|கேஒய்சி)/);
+more(6,/(பணம் செலுத்த|கட்டணம்|முன்பணம்|panam (anuppunga|kattunga))/i);
+more(8,/(உடனடியாக|இன்றே|அவசரம்|உடனே|udane|ippove|udanadiya)/i);
+more(3,/(கைது|வழக்கு)/);
+RULES.push({re:/upi:\/\/pay/i,w:25,why:"This is a UPI payment QR. Scanning it only sends money out. You never scan a QR to receive money.",ta:"இது UPI பணம் செலுத்தும் QR. ஸ்கேன் செய்தால் உங்கள் பணம் வெளியே செல்லும். பணம் பெற QR ஸ்கேன் செய்யத் தேவையில்லை."});
+RULES.push({re:/upi:\/\/pay\?[^\s]*[?&]am=\d/i,w:20,why:"This QR has an amount already filled in. Check the amount before you pay.",ta:"இந்த QR-இல் தொகை ஏற்கனவே நிரப்பப்பட்டுள்ளது. பணம் செலுத்தும் முன் தொகையைச் சரிபாருங்கள்."});
+RULES.push({re:/upi:\/\/collect|[?&]mode=04\b/i,w:30,why:"This is a collect request. Approving it takes money from your account.",ta:"இது கலெக்ட் கோரிக்கை. ஒப்புக்கொண்டால் உங்கள் கணக்கிலிருந்து பணம் எடுக்கப்படும்."});
+var $=function(id){return document.getElementById(id)};
+var UI={en:{sub:"Paste a suspicious SMS, WhatsApp message, email or link. Get a risk check in seconds.",ph:"Paste the message here…",check:"Check message",clear:"Clear",why:"Why this score",todo:"What to do",call:"Call 1930",rep:"Report at cybercrime.gov.in",note:"ScamShield checks for common scam patterns. A low score does not prove a message is safe. When in doubt, contact your bank using the number on your card.",qr:"Scan QR code",qbad:"Could not read a QR code. Try a clearer, closer photo.",qlib:"QR reader did not load. Check your internet.",ex:"Try an example:",x1:"Scam message",x2:"Normal message",hi:"High risk",me:"Medium risk",lo:"Low risk",sc:"Score",none:"No known scam patterns matched."},
+ta:{sub:"சந்தேகமான SMS, WhatsApp செய்தி, இமெயில் அல்லது லிங்கை இங்கே ஒட்டுங்கள். சில நொடிகளில் ஆபத்து அளவு தெரியும்.",ph:"செய்தியை இங்கே ஒட்டுங்கள்…",check:"சரிபார்",clear:"அழி",why:"இந்த மதிப்பெண் ஏன்",todo:"என்ன செய்ய வேண்டும்",call:"1930-க்கு அழை",rep:"cybercrime.gov.in-ல் புகார் செய்",note:"ScamShield பொதுவான மோசடி அறிகுறிகளைச் சரிபார்க்கிறது. குறைந்த மதிப்பெண் என்றால் முழுப் பாதுகாப்பு என்று அர்த்தம் இல்லை. சந்தேகம் இருந்தால், கார்டில் உள்ள எண்ணில் வங்கியை அழையுங்கள்.",qr:"QR ஸ்கேன் செய்",qbad:"QR குறியீட்டைப் படிக்க முடியவில்லை. தெளிவான, நெருக்கமான புகைப்படம் எடுங்கள்.",qlib:"QR ரீடர் ஏற்றப்படவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.",ex:"உதாரணம் முயற்சிக்க:",x1:"மோசடி செய்தி",x2:"சாதாரண செய்தி",hi:"அதிக ஆபத்து",me:"நடுத்தர ஆபத்து",lo:"குறைந்த ஆபத்து",sc:"மதிப்பெண்",none:"தெரிந்த மோசடி அறிகுறிகள் எதுவும் இல்லை."}};
+var TODO={en:{hi:["Do not reply, click links or share any code.","Do not pay or install anything.","Block the sender and report it on 1930 or cybercrime.gov.in.","If you already shared money or details, call 1930 right away and inform your bank."],me:["Do not click links in the message.","Contact the company using its official website or the number on your card.","Ask a family member before you act."],lo:["No common scam signs found, but stay careful.","Never share OTP or PIN with anyone."]},
+ta:{hi:["பதில் அளிக்காதீர்கள்; லிங்கைத் தொடாதீர்கள்; எந்தக் குறியீட்டையும் பகிராதீர்கள்.","பணம் செலுத்தவோ எதையும் நிறுவவோ வேண்டாம்.","அனுப்பியவரை பிளாக் செய்து 1930 அல்லது cybercrime.gov.in-ல் புகார் செய்யுங்கள்.","ஏற்கனவே பணம் அல்லது விவரம் கொடுத்திருந்தால் உடனே 1930-ஐ அழைத்து வங்கிக்குத் தெரிவியுங்கள்."],me:["செய்தியில் உள்ள லிங்கைத் தொடாதீர்கள்.","அந்த நிறுவனத்தின் அதிகாரப்பூர்வ இணையதளம் அல்லது கார்டில் உள்ள எண்ணில் உறுதி செய்யுங்கள்.","செயல்படுவதற்கு முன் வீட்டில் ஒருவரிடம் கேளுங்கள்."],lo:["பொதுவான மோசடி அறிகுறிகள் இல்லை; இருந்தாலும் கவனமாக இருங்கள்.","OTP அல்லது PIN-ஐ யாரிடமும் பகிராதீர்கள்."]}};
+var TG={hi:"OTP, PIN, link evaiyum yaarukkum share pannaadheenga. Udane 1930 ku call pannunga.",me:"Sandhegam irundha, official number la neengale confirm pannunga.",lo:"Eppavum OTP, PIN yaarukkum kudukkaadheenga."};
+var EX={en:["Your SBI account will be blocked today. Complete KYC urgently: http://bit.ly/abc and share OTP.","Amma, inniku late aagum. Dinner ku wait pannunga."],ta:["உங்கள் SBI கணக்கு இன்று முடக்கப்படும். உடனடியாக KYC புதுப்பிக்க: http://bit.ly/abc மற்றும் OTP அனுப்புங்கள்.","அம்மா, இன்று வர தாமதமாகும். சாப்பாட்டுக்கு காத்திருக்க வேண்டாம்."]};
+var lang="en",last=null;
+function t(k){return UI[lang][k]}
+function fill(ul,items){ul.textContent="";items.forEach(function(x){var li=document.createElement("li");li.textContent=x;ul.appendChild(li)})}
+function render(){
+  var key=last.s>=55?"hi":last.s>=25?"me":"lo";
+  var col={hi:"var(--high)",me:"var(--med)",lo:"var(--low)"}[key];
+  $("level").textContent=t(key);$("level").style.color=col;
+  $("num").textContent=t("sc")+" "+last.s+" / 100";
+  $("fill").style.background=col;
+  fill($("why"),last.r.length?last.r.map(function(r){return lang==="ta"?r.ta:r.why}):[t("none")]);
+  fill($("todo"),TODO[lang][key]);
+  $("ta").textContent=lang==="en"?TG[key]:"";
+}
+var LEARN={en:{h:["Common scams","Golden rules","Helplines"],
+s:[["Fake KYC or bank block","A message says your account will be blocked unless you update KYC through a link. Banks do not do KYC through SMS links."],
+["UPI collect request","Someone sends a “collect” request or QR code and says you will receive money. You enter your UPI PIN only to pay, never to receive."],
+["Lottery or prize","You are told you won a prize but must pay a fee first. Real prizes never need a fee."],
+["Fake job or task","Easy online work for daily pay. They first pay small amounts, then ask for big “deposits”."],
+["Digital arrest","A caller poses as police, CBI or customs and says you are under arrest on a video call. No agency does this. Hang up."],
+["Fake customer care","A number found on Google or social media can be fake. Use only the number on the official website or your card."]],
+r:["Never share OTP, PIN or CVV with anyone, even bank staff.","Do not tap links in unexpected messages.","Real offers do not ask you to pay first.","Stop, think, and ask someone at home before you act."],
+l:["1930: National Cyber Crime helpline. If you lose money, call at once. The sooner you call, the better the chance of holding the money.","cybercrime.gov.in: report online.","112: emergency police number.","Bank: call the number on the back of your card."]},
+ta:{h:["பொதுவான மோசடிகள்","முக்கிய விதிகள்","உதவி எண்கள்"],
+s:[["போலி KYC / வங்கி முடக்கம்","லிங்க் மூலம் KYC புதுப்பிக்காவிட்டால் கணக்கு முடக்கப்படும் என்று செய்தி வரும். வங்கிகள் SMS லிங்க் மூலம் KYC செய்வதில்லை."],
+["UPI கலெக்ட் கோரிக்கை","“பணம் வரும்” என்று கூறி கலெக்ட் கோரிக்கை அல்லது QR அனுப்புவார்கள். பணம் அனுப்ப மட்டுமே UPI PIN போடுவோம், பெற அல்ல."],
+["பரிசு / லாட்டரி","பரிசு வென்றதாகச் சொல்லி முதலில் கட்டணம் கேட்பார்கள். உண்மையான பரிசுக்கு கட்டணம் இல்லை."],
+["போலி வேலை / டாஸ்க்","ஆன்லைனில் எளிய வேலைக்கு தினமும் பணம் என்பார்கள். முதலில் சிறு தொகை தந்து, பிறகு பெரிய “டெபாசிட்” கேட்பார்கள்."],
+["டிஜிட்டல் அரெஸ்ட்","போலீஸ், CBI அல்லது சுங்கத்துறை என்று கூறி வீடியோ காலில் கைது என மிரட்டுவார்கள். எந்தத் துறையும் இப்படிச் செய்யாது. அழைப்பைத் துண்டியுங்கள்."],
+["போலி கஸ்டமர் கேர்","கூகுள் அல்லது சமூக ஊடகத்தில் கிடைக்கும் எண் போலியாக இருக்கலாம். அதிகாரப்பூர்வ இணையதளம் அல்லது கார்டில் உள்ள எண்ணை மட்டும் பயன்படுத்துங்கள்."]],
+r:["OTP, PIN, CVV-ஐ வங்கி ஊழியர் உட்பட யாரிடமும் பகிராதீர்கள்.","எதிர்பாராத செய்தியில் உள்ள லிங்கைத் தொடாதீர்கள்.","உண்மையான சலுகைக்கு முதலில் பணம் கேட்க மாட்டார்கள்.","நிறுத்துங்கள், யோசியுங்கள், செயல்படும் முன் வீட்டில் ஒருவரிடம் கேளுங்கள்."],
+l:["1930: தேசிய சைபர் குற்ற உதவி எண். பணம் இழந்தால் உடனே அழையுங்கள். எவ்வளவு சீக்கிரம் அழைக்கிறோமோ அவ்வளவு நல்லது.","cybercrime.gov.in: ஆன்லைனில் புகார் செய்யலாம்.","112: அவசர போலீஸ் எண்.","வங்கி: கார்டின் பின்புறம் உள்ள எண்ணை அழையுங்கள்."]}};
+function learn(){
+  var L=LEARN[lang];
+  $("lh1").textContent=L.h[0];$("lh2").textContent=L.h[1];$("lh3").textContent=L.h[2];
+  var c=$("scams");c.textContent="";
+  L.s.forEach(function(x){var d=document.createElement("details"),m=document.createElement("summary"),p=document.createElement("p");m.textContent=x[0];p.textContent=x[1];d.appendChild(m);d.appendChild(p);c.appendChild(d)});
+  fill($("rules"),L.r);fill($("help"),L.l);
+}
+function apply(){
+  document.documentElement.lang=lang;
+  $("b-en").className=lang==="en"?"on":"";$("b-ta").className=lang==="ta"?"on":"";
+  document.querySelector(".sub").textContent=t("sub");
+  $("msg").placeholder=t("ph");$("check").textContent=t("check");$("clear").textContent=t("clear");$("qr").textContent=t("qr");
+  var h=document.querySelectorAll("h2");h[0].textContent=t("why");h[1].textContent=t("todo");
+  var a=document.querySelectorAll(".act a");a[0].textContent=t("call");a[1].textContent=t("rep");
+  document.querySelector(".note").textContent=t("note");
+  $("exl").textContent=t("ex");$("x1").textContent=t("x1");$("x2").textContent=t("x2");
+  learn();
+  if(last)render();
+}
+function check(){
+  var text=$("msg").value.trim();
+  if(!text){$("msg").focus();return}
+  var s=0,r=[];
+  RULES.forEach(function(x){if(x.re.test(text)&&!r.some(function(y){return y.why===x.why})){s+=x.w;r.push(x)}});
+  last={s:Math.min(s,100),r:r};
+  $("fill").style.width="0";render();
+  $("result").style.display="block";
+  setTimeout(function(){$("fill").style.width=last.s+"%"},30);
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("check").addEventListener("click",check);
+$("clear").addEventListener("click",function(){$("msg").value="";$("qs").textContent="";$("result").style.display="none";last=null;$("msg").focus()});
+$("b-en").addEventListener("click",function(){lang="en";apply()});
+$("b-ta").addEventListener("click",function(){lang="ta";apply()});
+$("x1").addEventListener("click",function(){$("msg").value=EX[lang][0];check()});
+$("x2").addEventListener("click",function(){$("msg").value=EX[lang][1];check()});
+function scanQR(file){
+  $("qs").textContent="";
+  if(typeof jsQR==="undefined"){$("qs").textContent=t("qlib");return}
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){
+    var m=Math.min(1,900/Math.max(img.width,img.height)),w=Math.round(img.width*m),h=Math.round(img.height*m);
+    var c=document.createElement("canvas");c.width=w;c.height=h;
+    var x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(u);
+    var d=x.getImageData(0,0,w,h),r=jsQR(d.data,w,h);
+    if(r&&r.data){$("msg").value=r.data;check()}else{$("qs").textContent=t("qbad")}
+  };
+  img.onerror=function(){$("qs").textContent=t("qbad")};
+  img.src=u;
+}
+$("qr").addEventListener("click",function(){$("qrf").value="";$("qrf").click()});
+$("qrf").addEventListener("change",function(){if(this.files&&this.files[0])scanQR(this.files[0])});
+apply();
+</script>
+</body>
+</html>
